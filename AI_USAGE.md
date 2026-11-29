@@ -50,6 +50,10 @@ The AI's instructions for the login notice left out the line that defines `justR
 
 I wanted to add a security workflow (CodeQL, npm audit and Gitleaks). The AI said that I could add it, but that it is better to add it at the end, because scans like `npm audit` and Gitleaks can fail on a new React Native project and turn the CI red. I accepted this advice. I started with only the lint, type check and test CI so that `main` stays clean, and I plan to add the security workflow at the end.
 
+### 9. MMKV in Jest
+ 
+The MMKV documentation says that a mocked instance is used automatically in Jest. In my project this did not happen. The real Nitro packages were still loaded, and Jest failed on ES module syntax in two packages. I could have added more packages to `transformIgnorePatterns`, but I chose a simpler fix. I mocked `react-native-mmkv` with a small in-memory version in `jest.setup.ts`.
+
 ## How I checked the AI output
 
 After each change I ran `npm run lint`, `npx tsc --noEmit` and `npm test`, and I tested the app on a device. I only kept code that I could read and explain.
