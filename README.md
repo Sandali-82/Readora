@@ -19,6 +19,7 @@ Done:
 - Open Library API (RTK Query) with typed mappers and tests
 - Home screen with popular books, categories, and loading, error and empty states
 - Book details screen (loads by id, with loading and error states)
+- Favourites state saved with MMKV (survives app restarts)
 - Theme tokens (colors, spacing, radius, typography) in one place
 - CI: lint, type check and tests on every push and pull request
 
@@ -37,6 +38,7 @@ Planned:
 | State | Redux Toolkit |
 | Validation | Zod |
 | Secure storage | react-native-keychain |
+| Local storage | MMKV (favourites) |
 | Icons | Feather (@react-native-vector-icons/feather) |
 | Testing | Jest |
 | Quality | ESLint, Prettier, GitHub Actions |
