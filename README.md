@@ -18,12 +18,12 @@ Done:
 - Login with DummyJSON and simulated registration (DummyJSON does not save new users, so after registering the user goes back to the login screen)
 - Open Library API (RTK Query) with typed mappers and tests
 - Home screen with popular books, categories, and loading, error and empty states
+- Book details screen (loads by id, with loading and error states)
 - Theme tokens (colors, spacing, radius, typography) in one place
 - CI: lint, type check and tests on every push and pull request
 
 Planned:
 
-- Book list and details from Open Library
 - Favourites that persist across app restarts
 - Smart search: debounced input, filter chips and an empty state
 - Screenshots and a demo video
