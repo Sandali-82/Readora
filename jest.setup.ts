@@ -1,4 +1,4 @@
-// Global Jest setup. Add shared mocks here (for example MMKV or Keychain) when those libraries are added.
+// Global Jest setup. Add shared mocks here when native libraries are added.
 jest.mock('react-native-safe-area-context', () =>
   require('react-native-safe-area-context/jest/mock').default,
 );
@@ -13,4 +13,19 @@ jest.mock('react-native-keychain', () => ({
 jest.mock('@react-native-vector-icons/feather', () => {
   const { Text } = require('react-native');
   return { __esModule: true, default: Text };
+});
+
+// MMKV is a native module, so Jest uses a simple in-memory version with the same methods the app calls.
+jest.mock('react-native-mmkv', () => {
+  const values = new Map<string, string>();
+  return {
+    createMMKV: () => ({
+      getString: (key: string) => values.get(key),
+      set: (key: string, value: string) => {
+        values.set(key, value);
+      },
+      remove: (key: string) => values.delete(key),
+      clearAll: () => values.clear(),
+    }),
+  };
 });
