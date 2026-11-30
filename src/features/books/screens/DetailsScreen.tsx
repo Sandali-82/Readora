@@ -15,6 +15,8 @@ import Chip from '@/shared/components/Chip';
 import ErrorView from '@/shared/components/ErrorView';
 import ScreenContainer from '@/shared/components/ScreenContainer';
 import { theme } from '@/theme';
+import { useFavourite } from '@/features/favourites';
+import FavouriteButton from '@/shared/components/FavouriteButton';
 
 const COVER_WIDTH = 160;
 const DESCRIPTION_PREVIEW_LINES = 5;
@@ -33,6 +35,7 @@ export default function DetailsScreen({
     refetch,
   } = useGetBookDetailsQuery(workId);
   const [expanded, setExpanded] = useState(false);
+  const { isFavourite, toggle } = useFavourite(book);
 
   const renderContent = () => {
     if (isLoading) {
@@ -147,7 +150,9 @@ export default function DetailsScreen({
         >
           <AppIcon name="arrow-left" size={22} color={theme.colors.primary} />
         </Pressable>
-        {/* The favourite button is added here in the favourites PR. */}
+                {book ? (
+          <FavouriteButton isFavourite={isFavourite} onPress={toggle} />
+        ) : null}
       </View>
       {renderContent()}
     </ScreenContainer>
