@@ -19,13 +19,12 @@ Done:
 - Open Library API (RTK Query) with typed mappers and tests
 - Home screen with popular books, categories, and loading, error and empty states
 - Book details screen (loads by id, with loading and error states)
-- Favourites state saved with MMKV (survives app restarts)
+- Favourites: toggle on cards and details, a Favourites tab, saved across restarts
 - Theme tokens (colors, spacing, radius, typography) in one place
 - CI: lint, type check and tests on every push and pull request
 
 Planned:
 
-- Favourites that persist across app restarts
 - Smart search: debounced input, filter chips and an empty state
 - Screenshots and a demo video
 
@@ -94,9 +93,9 @@ src/
 ├── features/
 │   ├── auth/          Schemas, auth slice, thunks, token storage, login/register screens
 │   ├── books/         Open Library API (api/), mappers and helpers (utils/), screens (list, search, details)
-│   └── favourites/    Favourites screen
+│   └── favourites/    Favourites screen, favourites state saved with MMKV, and `toFavouriteSnapshot`
 ├── navigation/        Navigators and typed param lists
-├── shared/            Reusable components
+├── shared/            Reusable components (in `components/`, such as the favourite toggle)
 └── theme/             Design tokens
 ```
 
@@ -121,6 +120,9 @@ Authentication uses [DummyJSON](https://dummyjson.com/docs/auth). Login needs a 
 ## Known issues
 
 - Access tokens expire after 60 minutes and token refresh is not implemented. If the stored token is rejected when the app starts, the user is signed out.
+- Favourites are saved on the device, not per account.
+- Cover images need internet. Without it, the book cover shows a placeholder icon.
+- If the app starts without internet, session restore cannot reach the API, so the user is signed out and the stored token is removed. Because of this, the Favourites tab cannot be opened after an offline start.
 
 ## Key decisions
 
@@ -131,7 +133,7 @@ Authentication uses [DummyJSON](https://dummyjson.com/docs/auth). Login needs a 
 **Why:**
 - The assignment brief says tokens must not be stored in AsyncStorage or MMKV. Secure storage is the required place for them.
 - On Android, `react-native-keychain` encrypts the data with a key that is protected by the OS secure storage (Android Keystore). That key cannot be exported.
-- Redux state is just JavaScript memory, and I will persist some of it (like favourites) to MMKV/AsyncStorage. If the token were in Redux, a persistence setup could save it to plain storage by mistake. Redux only holds non-sensitive session data, such as the user's name and the logged-in status.
+- Redux state is just JavaScript memory, and I persist some of it (like favourites) with MMKV. If the token were in Redux, a persistence setup could save it to plain storage by mistake. Redux only holds non-sensitive session data, such as the user's name and the logged-in status.
 - Logout removes the token from the Keychain, so nothing stays on the device after the user signs out.
 
 **Alternatives I considered:**
@@ -150,7 +152,22 @@ Authentication uses [DummyJSON](https://dummyjson.com/docs/auth). Login needs a 
 - If I used only thunks, I would need to write loading, error and caching logic by hand for every book request. That means more code and more chances for bugs.
 - If I used only RTK Query, the login flow would still be possible with mutations, but a thunk is simpler to read for a multi-step flow like this.
 
-### Decision 3: (add after the favourites or search feature)
+### Decision 3: Favourites are saved with MMKV, as a snapshot of each book
+
+**What I decided:** I save the favourites list on the device with MMKV. I save the list as JSON text with `set`, and I read it back with `getString` and `JSON.parse`. For each favourite I save a snapshot of the book, not only its id.
+
+**Why:**
+- MMKV is synchronous, so I can read the favourites as soon as the app starts. AsyncStorage is async and needs `await`. The brief allows either one for normal data like favourites.
+- The snapshot has five fields: `id`, `title`, `authors` (a list), `coverUrl` and `firstPublishYear`. The function `toFavouriteSnapshot` builds it and removes any extra data from the API, so only these five fields are stored.
+- Because of the snapshot, the Favourites tab does not need API requests for the book data.
+- When I load the saved data, I check each entry with `isBook`. It must have an `id` (string), a `title` (string) and `authors` (a list). I skip entries that fail this check. If the saved JSON is broken, I return an empty list, so the app does not crash.
+- The token is not in MMKV. The brief says tokens must not be stored in AsyncStorage or MMKV, and MMKV is not encrypted by default (it only supports optional encryption). The token stays in Keychain/Keystore (see Decision 1), and MMKV only holds non-sensitive favourites data.
+
+**Limit:** `isBook` only looks at `id`, `title` and `authors`. If I add a new field to the snapshot later, the favourites I saved before will not have it, but they will still load without any error.
+
+**Alternatives I considered:**
+- Saving only the book ids and calling the API for every book when the Favourites tab opens. I did not choose this because it needs one request per book every time the tab opens, each book would need its own loading state, and the tab would show nothing if the requests fail.
+- AsyncStorage. It would also work for favourites, but it is async, so the app would need `await` when it starts. I chose MMKV for this reason.
 
 ## AI usage
 
