@@ -10,6 +10,8 @@ type Props = {
   message: string;
   actionLabel?: string;
   onAction?: () => void;
+  secondaryLabel?: string;
+  onSecondary?: () => void;
 };
 
 export default function EmptyView({
@@ -18,6 +20,8 @@ export default function EmptyView({
   message,
   actionLabel,
   onAction,
+  secondaryLabel,
+  onSecondary,
 }: Props) {
   return (
     <View style={styles.container}>
@@ -28,6 +32,13 @@ export default function EmptyView({
       <Text style={styles.message}>{message}</Text>
       {actionLabel && onAction ? (
         <AppButton title={actionLabel} onPress={onAction} />
+      ) : null}
+      {secondaryLabel && onSecondary ? (
+        <AppButton
+          title={secondaryLabel}
+          variant="outline"
+          onPress={onSecondary}
+        />
       ) : null}
     </View>
   );

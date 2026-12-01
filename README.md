@@ -13,19 +13,19 @@ Done:
 - Typed navigation: auth stack, bottom tabs (Home, Favourites) and a Home stack (Home, Search, Details)
 - Validation rules for login and registration (Zod) with unit tests
 - Secure token storage in the Android Keystore / iOS Keychain
-- Redux Toolkit store with an auth slice
+- Redux Toolkit store with the auth, favourites and books API state
 - Auth API service and thunks: login, register, logout and session restore
 - Login with DummyJSON and simulated registration (DummyJSON does not save new users, so after registering the user goes back to the login screen)
 - Open Library API (RTK Query) with typed mappers and tests
 - Home screen with popular books, categories, and loading, error and empty states
 - Book details screen (loads by id, with loading and error states)
 - Favourites: toggle on cards and details, a Favourites tab, saved across restarts
+- Smart search: debounced input, filter chips, loading, error and empty states
 - Theme tokens (colors, spacing, radius, typography) in one place
 - CI: lint, type check and tests on every push and pull request
 
 Planned:
 
-- Smart search: debounced input, filter chips and an empty state
 - Screenshots and a demo video
 
 ## Tech stack
@@ -34,7 +34,8 @@ Planned:
 | --- | --- |
 | Framework | React Native (CLI), TypeScript |
 | Navigation | React Navigation (native stack and bottom tabs) |
-| State | Redux Toolkit |
+| State | Redux Toolkit (createAsyncThunk and RTK Query) |
+| Forms | react-hook-form with Zod |
 | Validation | Zod |
 | Secure storage | react-native-keychain |
 | Local storage | MMKV (favourites) |
@@ -92,18 +93,22 @@ src/
 ├── app/               App entry, Redux store and typed hooks
 ├── features/
 │   ├── auth/          Schemas, auth slice, thunks, token storage, login/register screens
-│   ├── books/         Open Library API (api/), mappers and helpers (utils/), screens (list, search, details)
-│   └── favourites/    Favourites screen, favourites state saved with MMKV, and `toFavouriteSnapshot`
+│   ├── books/         Open Library API (api/), mappers and helpers (utils/), hooks (hooks/, such as useDebouncedValue), components and screens (home, search, details)
+│   └── favourites/    Favourites screen, favourites state saved with MMKV, and toFavouriteSnapshot
 ├── navigation/        Navigators and typed param lists
-├── shared/            Reusable components (in `components/`, such as the favourite toggle)
+├── shared/            Reusable components (such as the favourite toggle), the MMKV storage instance and constants
 └── theme/             Design tokens
 ```
 
-More folders (hooks, storage) are added together with the features that need them.
-
 ## State management
 
-The app uses Redux Toolkit, with `createAsyncThunk` for the auth flow. The store currently has one slice, `auth`, which holds `isAuthenticated` and `userName`. The access token is not part of the Redux state: it is stored in the Keychain / Keystore through `tokenStorage.ts`. `RootNavigator` reads `isAuthenticated` to choose between the auth stack and the main tabs.
+The app uses Redux Toolkit. The store has three parts:
+
+- `auth`: `isAuthenticated`, `isRestoring` (true while the stored session is checked when the app starts) and `userName`. It is changed by thunks (`createAsyncThunk`) for login, register, logout and session restore.
+- `favourites`: the list of favourite books (a small snapshot of each book). The store reads the saved list from MMKV when the app starts and saves it again every time the list changes.
+- `booksApi`: the RTK Query API for Open Library (search, books by subject and book details), with its cache.
+
+The access token is not part of the Redux state: it is stored in the Keychain / Keystore through `tokenStorage.ts`. `RootNavigator` reads `isRestoring` and `isAuthenticated` to show a loading view, the auth stack or the main tabs.
 
 ## Navigation
 
@@ -111,7 +116,7 @@ Route params are typed in `src/navigation/types.ts`. The Details screen receives
 
 ## Testing and CI
 
-Tests are written with Jest and live next to the code they cover, in `__tests__` folders. GitHub Actions runs ESLint, the TypeScript check and the tests on every push to `main` and on every pull request. The `main` branch is protected and needs the CI check to pass before a pull request can be merged.
+Tests are written with Jest and live next to the code they cover, in `__tests__` folders. The tests cover the validation rules, the Redux slices and thunks, the book mapping and search query helpers, the favourites storage and the debounce hook. GitHub Actions runs ESLint, the TypeScript check and the tests on every push to `main` and on every pull request. The `main` branch is protected and needs the CI check to pass before a pull request can be merged.
 
 ## Authentication note
 
@@ -120,6 +125,7 @@ Authentication uses [DummyJSON](https://dummyjson.com/docs/auth). Login needs a 
 ## Known issues
 
 - Access tokens expire after 60 minutes and token refresh is not implemented. If the stored token is rejected when the app starts, the user is signed out.
+- Search shows the first 20 results only (no paging).
 - Favourites are saved on the device, not per account.
 - Cover images need internet. Without it, the book cover shows a placeholder icon.
 - If the app starts without internet, session restore cannot reach the API, so the user is signed out and the stored token is removed. Because of this, the Favourites tab cannot be opened after an offline start.
@@ -134,7 +140,7 @@ Authentication uses [DummyJSON](https://dummyjson.com/docs/auth). Login needs a 
 - The assignment brief says tokens must not be stored in AsyncStorage or MMKV. Secure storage is the required place for them.
 - On Android, `react-native-keychain` encrypts the data with a key that is protected by the OS secure storage (Android Keystore). That key cannot be exported.
 - Redux state is just JavaScript memory, and I persist some of it (like favourites) with MMKV. If the token were in Redux, a persistence setup could save it to plain storage by mistake. Redux only holds non-sensitive session data, such as the user's name and the logged-in status.
-- Logout removes the token from the Keychain, so nothing stays on the device after the user signs out.
+- Logout removes the token from the Keychain, so no token stays on the device after the user signs out.
 
 **Alternatives I considered:**
 - Keeping the token in Redux and excluding it from persistence. I did not choose this because it depends on me never making a configuration mistake. Keeping the token out of Redux is safer by default.
@@ -168,6 +174,21 @@ Authentication uses [DummyJSON](https://dummyjson.com/docs/auth). Login needs a 
 **Alternatives I considered:**
 - Saving only the book ids and calling the API for every book when the Favourites tab opens. I did not choose this because it needs one request per book every time the tab opens, each book would need its own loading state, and the tab would show nothing if the requests fail.
 - AsyncStorage. It would also work for favourites, but it is async, so the app would need `await` when it starts. I chose MMKV for this reason.
+
+### Decision 4: How the smart search works
+
+**What I decided:** The search screen waits until the user stops typing for 400 ms, and only then it calls the API. A small hook, `useDebouncedValue`, does the waiting. If the user types fast, only one request is sent.
+
+**Why:**
+- I made the waiting a separate hook, so the screen stays simple and I can test the hook alone with three unit tests.
+- With 400 ms, the app does not send a request for every letter, but the results still come quickly after the user stops. A very short delay would still send many requests. A very long delay would feel slow.
+- If there is no text and no chip, I do not send a request. I show "Find your next book" instead.
+- The text is cleaned by `buildSearchQuery` before it is sent, so characters like quotes and brackets do not break the search.
+- A chip and the text are joined into one search, for example `dragon subject:"fantasy"`.
+- The screen shows only the first 20 results and says so, so the user is not misled.
+- If nothing matches, the user sees "No books found!" with "Clear filters" and "Go back home".
+
+**Alternative I considered:** Calling the API on every keystroke. I did not choose it because it sends many requests that are not needed, and the list would keep changing while the user types.
 
 ## AI usage
 
