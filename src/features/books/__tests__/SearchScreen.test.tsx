@@ -33,14 +33,19 @@ const hobbit: Book = {
 
 function mockSearchResult(result: {
   data?: { books: Book[]; total: number };
+  // The results of an earlier search, which the real hook keeps in `data` while a new search loads.
+  staleData?: { books: Book[]; total: number };
+  isFetching?: boolean;
   isError?: boolean;
 }) {
+  const { data, staleData, ...rest } = result;
   mockedSearch.mockReturnValue({
-    data: undefined,
+    data: data ?? staleData,
+    currentData: data,
     isFetching: false,
     isError: false,
     refetch,
-    ...result,
+    ...rest,
   } as unknown as SearchResult);
 }
 
@@ -185,5 +190,18 @@ describe('SearchScreen', () => {
 
     await fireEvent.press(screen.getByText('Try again'));
     expect(refetch).toHaveBeenCalledTimes(1);
+  });
+
+    it('does not show the results of the previous search while a new search loads', async () => {
+    mockSearchResult({
+      staleData: { books: [hobbit], total: 1 },
+      isFetching: true,
+    });
+    await renderSearch();
+
+    await fireEvent.press(screen.getByText('Mystery'));
+
+    expect(screen.queryByText('The Hobbit')).toBeNull();
+    expect(screen.queryByText('No books found!')).toBeNull();
   });
 });
