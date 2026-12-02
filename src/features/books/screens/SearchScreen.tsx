@@ -42,12 +42,14 @@ export default function SearchScreen({
   const hasQuery = buildSearchQuery(debouncedText, subject) !== '';
   const isTyping = text.trim() !== debouncedText.trim();
 
-  const { data, isFetching, isError, refetch } = useSearchBooksQuery(
+  // `currentData` only holds the results of the current search. `data` would keep the results of the
+  // previous search while the new one loads, which showed the old books for a moment.
+  const { currentData, isFetching, isError, refetch } = useSearchBooksQuery(
     { text: debouncedText, subject },
     { skip: !hasQuery },
   );
 
-  const books = data?.books ?? [];
+  const books = currentData?.books ?? [];
   const isLoading = isFetching || isTyping;
 
   const clearFilters = () => {
@@ -105,7 +107,7 @@ export default function SearchScreen({
         ListHeaderComponent={
           <View style={styles.resultsHeader}>
             <Text accessibilityRole="header" style={styles.resultsTitle}>
-              Search results ({(data?.total ?? 0).toLocaleString()})
+              Search results ({(currentData?.total ?? 0).toLocaleString()})
             </Text>
             {isLoading ? (
               <ActivityIndicator size="small" color={theme.colors.primary} />
@@ -113,7 +115,7 @@ export default function SearchScreen({
           </View>
         }
         ListFooterComponent={
-          data && data.total > books.length ? (
+          currentData && currentData.total > books.length ? (
             <Text style={styles.footerNote}>
               Showing the first {books.length} results. Type more words or pick
               a category to narrow it down.
