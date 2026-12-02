@@ -54,6 +54,10 @@ I wanted to add a security workflow (CodeQL, npm audit and Gitleaks). The AI sai
  
 The MMKV documentation says that a mocked instance is used automatically in Jest. In my project this did not happen. The real Nitro packages were still loaded, and Jest failed on ES module syntax in two packages. I could have added more packages to `transformIgnorePatterns`, but I chose a simpler fix. I mocked `react-native-mmkv` with a small in-memory version in `jest.setup.ts`.
 
+### 10. Old search results shown while a new search loads
+
+The AI used `data` from the RTK Query hook in the search screen. When I tested on my phone, the results of the previous search showed again while a new search was loading. The reason is that `data` keeps the last result of any search, even when it belongs to a different search. I changed it to `currentData`, which only holds the result of the current search, and I added a test for it.
+
 ## How I checked the AI output
 
 After each change I ran `npm run lint`, `npx tsc --noEmit` and `npm test`, and I tested the app on a device. I only kept code that I could read and explain.
