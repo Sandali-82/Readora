@@ -21,6 +21,7 @@ Done:
 - Book details screen (loads by id, with loading and error states)
 - Favourites: toggle on cards and details, a Favourites tab, saved across restarts
 - Smart search: debounced input, filter chips, loading, error and empty states
+- Component tests with React Native Testing Library (login, search, book card, form components)
 - Theme tokens (colors, spacing, radius, typography) in one place
 - CI: lint, type check and tests on every push and pull request
 
@@ -40,7 +41,7 @@ Planned:
 | Secure storage | react-native-keychain |
 | Local storage | MMKV (favourites) |
 | Icons | Feather (@react-native-vector-icons/feather) |
-| Testing | Jest |
+| Testing | Jest, React Native Testing Library |
 | Quality | ESLint, Prettier, GitHub Actions |
 | APIs | DummyJSON (auth), Open Library (books) |
 
@@ -116,7 +117,7 @@ Route params are typed in `src/navigation/types.ts`. The Details screen receives
 
 ## Testing and CI
 
-Tests are written with Jest and live next to the code they cover, in `__tests__` folders. The tests cover the validation rules, the Redux slices and thunks, the book mapping and search query helpers, the favourites storage and the debounce hook. GitHub Actions runs ESLint, the TypeScript check and the tests on every push to `main` and on every pull request. The `main` branch is protected and needs the CI check to pass before a pull request can be merged.
+Tests are written with Jest and live next to the code they cover, in `__tests__` folders. The tests cover the validation rules, the Redux slices and thunks, the book mapping and search query helpers, the favourites storage and the debounce hook. Component tests use React Native Testing Library: they render a screen, type and press like a user, and check what is shown. GitHub Actions runs ESLint, the TypeScript check and the tests on every push to `main` and on every pull request. The `main` branch is protected and needs the CI check to pass before a pull request can be merged.
 
 ## Authentication note
 
