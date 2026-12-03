@@ -22,6 +22,7 @@ Done:
 - Favourites: toggle on cards and details, a Favourites tab, saved across restarts
 - Smart search: debounced input, filter chips, loading, error and empty states
 - Component tests with React Native Testing Library (login, search, book card, form components)
+- Splash screen drawn with SVG (gradient, sparkles, book and leaves), shown for at least 1.5 seconds while the session is checked
 - Theme tokens (colors, spacing, radius, typography) in one place
 - CI: lint, type check and tests on every push and pull request
 
@@ -41,6 +42,7 @@ Planned:
 | Secure storage | react-native-keychain |
 | Local storage | MMKV (favourites) |
 | Icons | Feather (@react-native-vector-icons/feather) |
+| Graphics | react-native-svg (splash artwork) |
 | Testing | Jest, React Native Testing Library |
 | Quality | ESLint, Prettier, GitHub Actions |
 | APIs | DummyJSON (auth), Open Library (books) |
