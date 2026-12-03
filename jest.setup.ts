@@ -29,3 +29,29 @@ jest.mock('react-native-mmkv', () => {
     }),
   };
 });
+
+// react-native-svg is a native module, so Jest uses plain View components with the same names.
+jest.mock('react-native-svg', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  const names = [
+    'Svg',
+    'Defs',
+    'LinearGradient',
+    'RadialGradient',
+    'Stop',
+    'Rect',
+    'Path',
+    'Ellipse',
+    'G',
+  ];
+  const mock: Record<string, unknown> = { __esModule: true };
+  names.forEach(name => {
+    const Shape = (props: { children?: unknown }) =>
+      React.createElement(View, props, props.children);
+    Shape.displayName = name;
+    mock[name] = Shape;
+  });
+  mock.default = mock.Svg;
+  return mock;
+});
