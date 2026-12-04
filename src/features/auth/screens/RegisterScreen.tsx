@@ -14,6 +14,7 @@ import AuthHeader from '@/features/auth/components/AuthHeader';
 import { registerUser } from '@/features/auth/authThunks';
 import { registerSchema } from '@/features/auth/schemas';
 import type { RegisterFormValues } from '@/features/auth/schemas';
+import AuthBackground from '@/features/auth/components/AuthBackground';
 import type { AuthStackScreenProps } from '@/navigation/types';
 import AppButton from '@/shared/components/AppButton';
 import ScreenContainer from '@/shared/components/ScreenContainer';
@@ -54,6 +55,7 @@ export default function RegisterScreen({
 
   return (
     <ScreenContainer>
+      <AuthBackground />
       <KeyboardAvoidingView behavior="padding" style={styles.flex}>
         <ScrollView
           contentContainerStyle={styles.content}
@@ -121,6 +123,7 @@ export default function RegisterScreen({
               title="Create account"
               onPress={handleSubmit(onSubmit)}
               loading={isSubmitting}
+              rightIcon="arrow-right"
             />
           </View>
 
