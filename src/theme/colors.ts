@@ -14,6 +14,7 @@ export const colors = {
   errorLight: '#E57373', // icons, borders, backgrounds
   success: '#2E7D4F', // use for success text
   successLight: '#65A982', // icons, badges
+  
     // Splash screen
   brandDark: '#2B1E5B', // app name on the splash screen
   splashTop: '#7B5CC4',
@@ -24,4 +25,16 @@ export const colors = {
   splashLeafLight: '#5A3C9C',
   splashGlow: '#FFE9B8',
   splashPage: '#FFF1D6',
+
+    // Home screen
+  primaryLight: '#8C6CCF', // end of the banner gradient
+  overlayLight: '#FFFFFF2E', // soft white circles on the purple banner
+  categoryTints: [
+    '#EDE3FF',
+    '#FFE9DD',
+    '#DDF3E6',
+    '#DEEBFB',
+    '#FDE3EE',
+    '#FFF1CC',
+  ],
 } as const;
