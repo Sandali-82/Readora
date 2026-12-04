@@ -15,7 +15,7 @@ Done:
 - Secure token storage in the Android Keystore / iOS Keychain
 - Redux Toolkit store with the auth, favourites and books API state
 - Auth API service and thunks: login, register, logout and session restore
-- Login with DummyJSON and simulated registration (DummyJSON does not save new users, so after registering the user goes back to the login screen)
+- Login with DummyJSON and simulated registration, with the logo, soft background circles and a focus state on the fields (DummyJSON does not save new users, so after registering the user goes back to the login screen)
 - Open Library API (RTK Query) with typed mappers and tests
 - Home screen with popular books, categories, and loading, error and empty states
 - Book details screen (loads by id, with loading and error states)
