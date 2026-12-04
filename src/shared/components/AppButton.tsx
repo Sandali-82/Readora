@@ -1,4 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
+import AppIcon from '@/shared/components/AppIcon';
+import type { IconName } from '@/shared/components/AppIcon';
 import { theme } from '@/theme';
 
 type Props = {
@@ -7,6 +9,7 @@ type Props = {
   variant?: 'primary' | 'outline';
   loading?: boolean;
   disabled?: boolean;
+  rightIcon?: IconName;
 };
 
 export default function AppButton({
@@ -15,9 +18,13 @@ export default function AppButton({
   variant = 'primary',
   loading = false,
   disabled = false,
+  rightIcon,
 }: Props) {
   const isPrimary = variant === 'primary';
   const isDisabled = disabled || loading;
+  const contentColor = isPrimary
+    ? theme.colors.onPrimary
+    : theme.colors.primary;
 
   return (
     <Pressable
@@ -33,18 +40,21 @@ export default function AppButton({
       ]}
     >
       {loading ? (
-        <ActivityIndicator
-          color={isPrimary ? theme.colors.onPrimary : theme.colors.primary}
-        />
+        <ActivityIndicator color={contentColor} />
       ) : (
-        <Text
-          style={[
-            styles.text,
-            isPrimary ? styles.primaryText : styles.outlineText,
-          ]}
-        >
-          {title}
-        </Text>
+        <>
+          <Text
+            style={[
+              styles.text,
+              isPrimary ? styles.primaryText : styles.outlineText,
+            ]}
+          >
+            {title}
+          </Text>
+          {rightIcon ? (
+            <AppIcon name={rightIcon} size={18} color={contentColor} />
+          ) : null}
+        </>
       )}
     </Pressable>
   );
@@ -54,8 +64,10 @@ const styles = StyleSheet.create({
   button: {
     minHeight: theme.touchTarget,
     minWidth: 200,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: theme.spacing.sm,
     paddingHorizontal: theme.spacing.xl,
     borderRadius: theme.radius.pill,
   },
