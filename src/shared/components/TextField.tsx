@@ -16,19 +16,40 @@ export default function TextField({
   icon,
   error,
   secureTextEntry,
+  onFocus,
+  onBlur,
   ...inputProps
 }: Props) {
   const [isHidden, setIsHidden] = useState(true);
+  const [isFocused, setIsFocused] = useState(false);
   const isPassword = Boolean(secureTextEntry);
 
   return (
     <View style={styles.wrapper}>
-      <View style={[styles.field, error ? styles.fieldWithError : null]}>
-        <AppIcon name={icon} size={20} color={theme.colors.textSecondary} />
+      <View
+        style={[
+          styles.field,
+          isFocused && styles.fieldFocused,
+          error ? styles.fieldWithError : null,
+        ]}
+      >
+        <AppIcon
+          name={icon}
+          size={20}
+          color={isFocused ? theme.colors.primary : theme.colors.textSecondary}
+        />
         <TextInput
           {...inputProps}
           secureTextEntry={isPassword && isHidden}
           placeholderTextColor={theme.colors.textSecondary}
+          onFocus={event => {
+            setIsFocused(true);
+            onFocus?.(event);
+          }}
+          onBlur={event => {
+            setIsFocused(false);
+            onBlur?.(event);
+          }}
           style={styles.input}
         />
         {isPassword ? (
@@ -69,6 +90,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.colors.border,
     backgroundColor: theme.colors.surface,
+  },
+  fieldFocused: {
+    borderColor: theme.colors.primary,
   },
   fieldWithError: {
     borderColor: theme.colors.error,

@@ -15,6 +15,7 @@ import { loginUser } from '@/features/auth/authThunks';
 import { loginSchema } from '@/features/auth/schemas';
 import type { LoginFormValues } from '@/features/auth/schemas';
 import type { AuthStackScreenProps } from '@/navigation/types';
+import AuthBackground from '@/features/auth/components/AuthBackground';
 import AppButton from '@/shared/components/AppButton';
 import ScreenContainer from '@/shared/components/ScreenContainer';
 import { theme } from '@/theme';
@@ -49,6 +50,7 @@ export default function LoginScreen({
 
   return (
     <ScreenContainer>
+      <AuthBackground />
       <KeyboardAvoidingView behavior="padding" style={styles.flex}>
         <ScrollView
           contentContainerStyle={styles.content}
@@ -100,6 +102,7 @@ export default function LoginScreen({
               title="Log in"
               onPress={handleSubmit(onSubmit)}
               loading={isSubmitting}
+              rightIcon="arrow-right"
             />
           </View>
 
