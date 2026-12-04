@@ -2,6 +2,7 @@ import {
   ActivityIndicator,
   FlatList,
   Pressable,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -12,6 +13,7 @@ import { selectUserName } from '@/features/auth/authSlice';
 import { logoutUser } from '@/features/auth/authThunks';
 import { useGetBooksBySubjectQuery } from '@/features/books/api/booksApi';
 import BookCard from '@/features/books/components/BookCard';
+import HomeBanner from '@/features/books/components/HomeBanner';
 import {
   BOOK_CATEGORIES,
   POPULAR_SUBJECT,
@@ -31,6 +33,7 @@ export default function HomeScreen({
   const {
     data: books,
     isLoading,
+    isFetching,
     isError,
     refetch,
   } = useGetBooksBySubjectQuery(POPULAR_SUBJECT);
@@ -74,11 +77,23 @@ export default function HomeScreen({
 
   return (
     <ScreenContainer>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        refreshControl={
+          <RefreshControl
+            refreshing={isFetching && !isLoading}
+            onRefresh={() => {
+              refetch();
+            }}
+            tintColor={theme.colors.primary}
+            colors={[theme.colors.primary]}
+          />
+        }
+      >
         <View style={styles.header}>
           <View style={styles.headerText}>
             <Text accessibilityRole="header" style={styles.greeting}>
-              Hello, {userName}!
+              Hello, {userName}! 👋
             </Text>
             <Text style={styles.subtitle}>
               Let's find your next favourite book
@@ -106,12 +121,27 @@ export default function HomeScreen({
             color={theme.colors.textSecondary}
           />
           <Text style={styles.searchPlaceholder}>Search books, authors...</Text>
+          <AppIcon name="sliders" size={20} color={theme.colors.primary} />
         </Pressable>
 
+        <HomeBanner onPress={() => navigation.navigate('Search')} />
+
         <View style={styles.section}>
-          <Text accessibilityRole="header" style={styles.sectionTitle}>
-            Popular Books
-          </Text>
+          <View style={styles.sectionHeader}>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>
+              Popular Books
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="See all popular books"
+              hitSlop={14}
+              onPress={() =>
+                navigation.navigate('Search', { subject: POPULAR_SUBJECT })
+              }
+            >
+              <Text style={styles.seeAll}>See all</Text>
+            </Pressable>
+          </View>
           {renderPopularBooks()}
         </View>
 
@@ -120,7 +150,7 @@ export default function HomeScreen({
             Browse by Category
           </Text>
           <View style={styles.categories}>
-            {BOOK_CATEGORIES.map(category => (
+            {BOOK_CATEGORIES.map((category, index) => (
               <Pressable
                 key={category.subject}
                 accessibilityRole="button"
@@ -128,13 +158,23 @@ export default function HomeScreen({
                 onPress={() =>
                   navigation.navigate('Search', { subject: category.subject })
                 }
-                style={styles.categoryCard}
+                style={[
+                  styles.categoryCard,
+                  {
+                    backgroundColor:
+                      theme.colors.categoryTints[
+                        index % theme.colors.categoryTints.length
+                      ],
+                  },
+                ]}
               >
-                <AppIcon
-                  name={category.icon}
-                  size={22}
-                  color={theme.colors.primary}
-                />
+                <View style={styles.categoryIcon}>
+                  <AppIcon
+                    name={category.icon}
+                    size={20}
+                    color={theme.colors.primary}
+                  />
+                </View>
                 <Text style={styles.categoryLabel}>{category.label}</Text>
               </Pressable>
             ))}
@@ -187,15 +227,26 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.surface,
   },
   searchPlaceholder: {
+    flex: 1,
     ...theme.typography.body,
     color: theme.colors.textSecondary,
   },
   section: {
     gap: theme.spacing.md,
   },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
   sectionTitle: {
     ...theme.typography.subheading,
     color: theme.colors.text,
+  },
+  seeAll: {
+    ...theme.typography.caption,
+    fontWeight: theme.typography.subheading.fontWeight,
+    color: theme.colors.primary,
   },
   loading: {
     minHeight: 180,
@@ -213,12 +264,19 @@ const styles = StyleSheet.create({
   categoryCard: {
     flexGrow: 1,
     flexBasis: '30%',
-    minHeight: 80,
+    minHeight: 96,
     alignItems: 'center',
     justifyContent: 'center',
     gap: theme.spacing.sm,
     borderRadius: theme.radius.lg,
-    backgroundColor: theme.colors.lavender,
+  },
+  categoryIcon: {
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: theme.radius.pill,
+    backgroundColor: theme.colors.surface,
   },
   categoryLabel: {
     ...theme.typography.caption,
