@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
+import AppLogo from '@/shared/components/AppLogo';
 import { theme } from '@/theme';
 
 type Props = {
@@ -8,17 +9,26 @@ type Props = {
 
 export default function AuthHeader({ title, subtitle }: Props) {
   return (
-    <View style={styles.container}>
-      <Text accessibilityRole="header" style={styles.title}>
-        {title}
-      </Text>
-      <Text style={styles.subtitle}>{subtitle}</Text>
+    <View style={styles.row}>
+      <View style={styles.texts}>
+        <Text accessibilityRole="header" style={styles.title}>
+          {title}
+        </Text>
+        <Text style={styles.subtitle}>{subtitle}</Text>
+      </View>
+      <AppLogo size={72} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.lg,
+  },
+  texts: {
+    flex: 1,
     gap: theme.spacing.sm,
   },
   title: {
