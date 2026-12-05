@@ -146,7 +146,21 @@ Route params are typed in `src/navigation/types.ts`. The Details screen receives
 
 ## Testing and CI
 
-Tests are written with Jest and live next to the code they cover, in `__tests__` folders. The tests cover the validation rules, the Redux slices and thunks, the book mapping and search query helpers, the favourites storage and the debounce hook. Component tests use React Native Testing Library: they render a screen, type and press like a user, and check what is shown. GitHub Actions runs ESLint, the TypeScript check and the tests on every push to `main` and on every pull request. The `main` branch is protected and needs the CI check to pass before a pull request can be merged.
+All tests pass: 21 test suites and 128 tests (run `npm test`). The tests cover about 89% of the statements and 82% of the branches (run `npx jest --coverage`). Tests live next to the code they cover, in `__tests__` folders.
+
+**Unit tests (Jest)** check the logic without the UI:
+
+- validation rules for login and registration
+- the auth slice, thunks, service and token storage
+- the favourites slice, storage and snapshot helper
+- the book mapping and search query helpers
+- the debounce hook
+
+**Component tests (React Native Testing Library)** render a screen, type and press like a user, and check what is shown: the login screen (validation messages, server errors, successful login), the home screen (loading, error with retry, empty state and navigation), the search screen (debounce, filter chips, empty state and error), the book card (favourite heart), and the shared form components and splash screen.
+
+**Bonus feature:** I chose the component tests with React Native Testing Library as my bonus feature, in addition to the required unit tests.
+
+GitHub Actions runs ESLint, the TypeScript check and the tests on every push to `main` and on every pull request. The `main` branch is protected and needs the CI check to pass before a pull request can be merged.
 
 ## Authentication note
 
