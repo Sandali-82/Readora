@@ -1,14 +1,18 @@
 # Readora
 
+<p align="center">
+  <img src="docs/branding/logo-mark.png" width="120" alt="Readora app icon">
+</p>
+
+# Readora
+
 Readora is a book discovery app built with React Native (CLI) and TypeScript. Users sign in, search books from the Open Library API, open book details and save favourites.
 
-> Status: work in progress (IN3210 Assignment 2). Features marked "planned" are not built yet.
+> Status: completed for IN3210 Assignment 2.
 
 **Assignment topic:** Books & Reading, with the Smart search twist (debounced search, filter chips and an empty state).
 
 ## Features
-
-Done:
 
 - Typed navigation: auth stack, bottom tabs (Home, Favourites) and a Home stack (Home, Search, Details)
 - Validation rules for login and registration (Zod) with unit tests
@@ -17,18 +21,28 @@ Done:
 - Auth API service and thunks: login, register, logout and session restore
 - Login with DummyJSON and simulated registration, with the logo, soft background circles and a focus state on the fields (DummyJSON does not save new users, so after registering the user goes back to the login screen)
 - Open Library API (RTK Query) with typed mappers and tests
-- Home screen with popular books, categories, and loading, error and empty states
+- Home screen with a banner, popular books, tinted category cards, pull to refresh, and loading, error and empty states
 - Book details screen (loads by id, with loading and error states)
 - Favourites: toggle on cards and details, a Favourites tab, saved across restarts
 - Smart search: debounced input, filter chips, loading, error and empty states
-- Component tests with React Native Testing Library (login, search, book card, form components)
+- Component tests with React Native Testing Library (login, home, search, book card, form components)
 - Splash screen drawn with SVG (gradient, sparkles, book and leaves), shown for at least 1.5 seconds while the session is checked
 - Theme tokens (colors, spacing, radius, typography) in one place
 - CI: lint, type check and tests on every push and pull request
 
-Planned:
+## Screenshots
 
-- Screenshots and a demo video
+| Login | Home | Details |
+| --- | --- | --- |
+| <img src="docs/screenshots/login.png" width="220" alt="Login screen"> | <img src="docs/screenshots/home.png" width="220" alt="Home screen"> | <img src="docs/screenshots/details.png" width="220" alt="Book details screen"> |
+
+| Favourites | Search (twist) | Search: nothing found |
+| --- | --- | --- |
+| <img src="docs/screenshots/favourites.png" width="220" alt="Favourites tab"> | <img src="docs/screenshots/search.png" width="220" alt="Search with filter chips"> | <img src="docs/screenshots/search-empty.png" width="220" alt="Search empty state"> |
+
+| Login: validation errors |
+| --- |
+| <img src="docs/screenshots/login-errors.png" width="220" alt="Login validation errors"> |
 
 ## Tech stack
 
@@ -37,8 +51,7 @@ Planned:
 | Framework | React Native (CLI), TypeScript |
 | Navigation | React Navigation (native stack and bottom tabs) |
 | State | Redux Toolkit (createAsyncThunk and RTK Query) |
-| Forms | react-hook-form with Zod |
-| Validation | Zod |
+| Forms and validation | react-hook-form with Zod |
 | Secure storage | react-native-keychain |
 | Local storage | MMKV (favourites) |
 | Icons | Feather (@react-native-vector-icons/feather) |
@@ -72,6 +85,8 @@ npm run android
 
 The first Android build takes several minutes because Gradle downloads its dependencies.
 
+Log in with the DummyJSON demo user `emilys` / `emilyspass`. Registration is simulated, so a new account cannot be used to log in.
+
 ### Troubleshooting
 
 - `INSTALL_FAILED_USER_RESTRICTED` on a physical phone: turn on "Install via USB" (and "USB debugging (Security settings)" on some brands) in Developer options, then run `npm run android` again and accept the install prompt on the phone.
@@ -86,6 +101,18 @@ The first Android build takes several minutes because Gradle downloads its depen
 | `npm run lint` | Runs ESLint |
 | `npx tsc --noEmit` | Type checks the project |
 | `npm test` | Runs the Jest tests |
+
+## Architecture
+
+The code is split into layers so that API calls, state and UI stay separate:
+
+- **Screens and components** only show data and handle taps. They get data from hooks (`useSearchBooksQuery`, `useFavourite`) and selectors, and they do not call `fetch` themselves.
+- **API layer**: `authService.ts` (a small `fetch` wrapper for DummyJSON) and `booksApi.ts` (RTK Query for Open Library). Raw API responses are mapped to app types in `bookUtils.ts`, so screens never see the raw shape.
+- **State**: the Redux slices (`auth`, `favourites`) with their thunks, and the RTK Query cache.
+- **Storage**: the token in the Keychain (`tokenStorage.ts`) and the favourites in MMKV (`favouritesStorage.ts`), each in its own small module.
+- **Features** use each other through their `index.ts` files in most places (for example `useFavourite` and `BookCard`). One exception is the Home screen, which reads the user name and logs out through the auth slice and thunk directly. The store and the navigators are the places that wire all features together.
+
+This keeps the logic easy to test: the validation rules, mappers, slices, thunks and storage modules are tested without the UI, and the screens are tested with mocked API hooks and services.
 
 ## Project structure
 
@@ -111,7 +138,7 @@ The app uses Redux Toolkit. The store has three parts:
 - `favourites`: the list of favourite books (a small snapshot of each book). The store reads the saved list from MMKV when the app starts and saves it again every time the list changes.
 - `booksApi`: the RTK Query API for Open Library (search, books by subject and book details), with its cache.
 
-The access token is not part of the Redux state: it is stored in the Keychain / Keystore through `tokenStorage.ts`. `RootNavigator` reads `isRestoring` and `isAuthenticated` to show a loading view, the auth stack or the main tabs.
+The access token is not part of the Redux state: it is stored in the Keychain / Keystore through `tokenStorage.ts`. `RootNavigator` reads `isRestoring` and `isAuthenticated` to show the splash screen (while the saved session is checked, for at least 1.5 seconds), the auth stack or the main tabs.
 
 ## Navigation
 
@@ -132,6 +159,7 @@ Authentication uses [DummyJSON](https://dummyjson.com/docs/auth). Login needs a 
 - Favourites are saved on the device, not per account.
 - Cover images need internet. Without it, the book cover shows a placeholder icon.
 - If the app starts without internet, session restore cannot reach the API, so the user is signed out and the stored token is removed. Because of this, the Favourites tab cannot be opened after an offline start.
+- The app has no in-app reader. Books come from Open Library metadata only.
 
 ## Key decisions
 
@@ -190,6 +218,7 @@ Authentication uses [DummyJSON](https://dummyjson.com/docs/auth). Login needs a 
 - A chip and the text are joined into one search, for example `dragon subject:"fantasy"`.
 - The screen shows only the first 20 results and says so, so the user is not misled.
 - If nothing matches, the user sees "No books found!" with "Clear filters" and "Go back home".
+- The search screen uses `currentData` from the RTK Query hook, not `data`. `data` keeps the last result of any search, so the results of an earlier search showed again while a new search was loading. I found this bug when I tested on my phone.
 
 **Alternative I considered:** Calling the API on every keystroke. I did not choose it because it sends many requests that are not needed, and the list would keep changing while the user types.
 
