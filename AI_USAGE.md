@@ -46,9 +46,9 @@ Metro could not bundle Zod 4 ("Export namespace should be first transformed by `
 
 The AI's instructions for the login notice left out the line that defines `justRegistered`. TypeScript reported error 2304. I added `const justRegistered = route.params?.registered === true;`.
 
-### 8. Timing of the security scanning workflow
+### 8. Security scanning workflow
 
-I wanted to add a security workflow (CodeQL, npm audit and Gitleaks). The AI said that I could add it, but that it is better to add it at the end, because scans like `npm audit` and Gitleaks can fail on a new React Native project and turn the CI red. I accepted this advice. I started with only the lint, type check and test CI so that `main` stays clean, and I plan to add the security workflow at the end.
+I wanted to add a security workflow (CodeQL, npm audit and Gitleaks). The AI warned that scans like `npm audit` can fail on a new React Native project and turn the CI red, and I decided not to add it, because the assignment does not ask for it and I preferred to use the time for features, tests and the UI. The CI runs lint, the type check and the tests.
 
 ### 9. MMKV in Jest
  
