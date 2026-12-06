@@ -4,6 +4,8 @@
   <img src="docs/branding/logo-mark.png" width="120" alt="Readora app icon">
 </p>
 
+[![Mobile CI](https://github.com/Sandali-82/Readora/actions/workflows/mobile-ci.yml/badge.svg)](https://github.com/Sandali-82/Readora/actions/workflows/mobile-ci.yml)
+
 # Readora
 
 Readora is a book discovery app built with React Native (CLI) and TypeScript. Users sign in, search books from the Open Library API, open book details and save favourites.
@@ -59,6 +61,10 @@ Readora is a book discovery app built with React Native (CLI) and TypeScript. Us
 | Testing | Jest, React Native Testing Library |
 | Quality | ESLint, Prettier, GitHub Actions |
 | APIs | DummyJSON (auth), Open Library (books) |
+
+## Download
+
+A release APK for Android is available on the [Releases page](https://github.com/Sandali-82/readora/releases/latest). The APK is signed with the debug key, so Android may ask you to allow installation from unknown sources.
 
 ## Getting started
 
